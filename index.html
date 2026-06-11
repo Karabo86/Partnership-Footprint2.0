@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WRC Partnership Footprint</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --wrc-blue:      #1B5FAA;
+      --wrc-blue-dark: #0D3D6E;
+      --wrc-blue-mid:  #2E7DD4;
+      --wrc-blue-lt:   #5BA3E8;
+      --wrc-teal:      #00A99D;
+      --wrc-teal-dark: #007A72;
+      --wrc-teal-lt:   #4DDDD5;
+
+      --bg:           #EBF4FB;
+      --bg-subtle:    #F4F9FD;
+      --surf:         #ffffff;
+      --border:       rgba(27,95,170,0.12);
+      --border-strong:rgba(27,95,170,0.22);
+
+      --nat:  var(--wrc-blue);   --nat-l:  #D6E8F7;
+      --afr:  var(--wrc-teal);   --afr-l:  #CCF2EF;
+      --intl: #B86200;           --intl-l: #FDE8C8;
+
+      --txt:   #0B2E5A;
+      --txt2:  #2D5A8A;
+      --txt3:  #6B93B8;
+      --txt-inv: #ffffff;
+
+      --cb-c: #C45D0A; --cb-l: #FDF0DB;
+      --kd-c: #00877E; --kd-l: #CCF0EE;
+      --rd-c: #1B5FAA; --rd-l: #D6E8F7;
+
+      --hh:   60px;
+      --pw:   330px;
+      --r:    10px;
+      --r-lg: 16px;
+
+      --shadow-sm: 0 1px 4px rgba(13,61,110,.10);
+      --shadow-md: 0 4px 16px rgba(13,61,110,.14);
+      --shadow-lg: 0 8px 32px rgba(13,61,110,.18);
+
+      --ocean: #1A6B9A;
+      --land:  #BDD4A4;
+    }
+
+    html, body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--txt);
+      overflow-x: hidden;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: sticky; top: 0; left: 0; right: 0;
+      height: var(--hh);
+      background: var(--wrc-blue-dark);
+      border-bottom: 2px solid var(--wrc-teal);
+      z-index: 200;
+      display: flex; align-items: center;
+    }
+    .header-inner {
+      display: flex; align-items: center; gap: 16px;
+      width: 100%; padding: 0 20px;
+    }
+    .brand-logo { height: 36px; width: auto; object-fit: contain; flex-shrink: 0; }
+    .brand-sep  { width: 1px; height: 28px; background: rgba(255,255,255,.2); flex-shrink: 0; }
+    .brand-text { flex-shrink: 0; }
+    .brand-eyebrow {
+      display: block; font-size: 8.5px; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--wrc-teal-lt); font-weight: 500; margin-bottom: 1px;
+    }
+    .brand-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 16px; font-weight: 600; color: #fff; line-height: 1;
+    }
+    .header-stats {
+      display: flex; gap: 0; margin-left: auto;
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 8px; overflow: hidden;
+    }
+    .hstat {
+      display: flex; flex-direction: column; align-items: center;
+      padding: 5px 16px; gap: 1px; cursor: default; transition: background .15s;
+    }
+    .hstat:hover { background: rgba(255,255,255,.10); }
+    .hstat + .hstat { border-left: 1px solid rgba(255,255,255,.12); }
+    .hstat-num { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 400; color: #fff; line-height: 1; }
+    .hstat-num.nat  { color: #7DC4F8; }
+    .hstat-num.afr  { color: var(--wrc-teal-lt); }
+    .hstat-num.intl { color: #FFBA6B; }
+    .hstat-lbl { font-size: 8px; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.5); }
+
+    .filter-group { display: flex; gap: 4px; margin-left: 16px; }
+    .filter-btn {
+      font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 500;
+      padding: 4px 12px; border-radius: 20px;
+      border: 1px solid rgba(255,255,255,.25);
+      background: transparent; color: rgba(255,255,255,.7);
+      cursor: pointer; transition: all .15s; white-space: nowrap;
+    }
+    .filter-btn:hover { background: rgba(255,255,255,.12); color: #fff; }
+    .filter-btn.active[data-scope="all"]           { background: rgba(255,255,255,.18); color: #fff; border-color: rgba(255,255,255,.4); }
+    .filter-btn.active[data-scope="national"]      { background: var(--wrc-blue-mid); color: #fff; border-color: var(--wrc-blue-mid); }
+    .filter-btn.active[data-scope="african"]       { background: var(--wrc-teal); color: #fff; border-color: var(--wrc-teal); }
+    .filter-btn.active[data-scope="international"] { background: #E8860A; color: #fff; border-color: #E8860A; }
+
+    /* ── MAP SECTION ── */
+    #map-section {
+      position: relative;
+      height: calc(100vh - var(--hh));
+      min-height: 400px;
+      max-height: 680px;
+      background: linear-gradient(180deg,#0F4D7A 0%, var(--ocean) 60%,#1A6B9A 100%);
+      overflow: hidden;
+    }
+    #world-svg { width: 100%; height: 100%; display: block; }
+    #land-layer path {
+      fill: var(--land);
+      stroke: rgba(255,255,255,.55);
+      stroke-width: .35;
+    }
+    #land-layer path.sa-country {
+      fill: #A8CF8A;
+      stroke: rgba(255,255,255,.85);
+      stroke-width: .7;
+    }
+    #map-overlay-bottom {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 48px;
+      background: linear-gradient(to top,rgba(235,244,251,.7),transparent);
+      pointer-events: none;
+    }
+
+    /* droplets */
+    .drop-group { cursor: pointer; }
+    .drop-shape {
+      transition: transform .18s cubic-bezier(.34,1.56,.64,1);
+      transform-origin: center bottom; transform-box: fill-box;
+      filter: drop-shadow(0 2px 5px rgba(0,0,0,.35));
+    }
+    .drop-group:hover .drop-shape { transform: scale(1.35); }
+    .drop-group.active .drop-shape {
+      transform: scale(1.4);
+      filter: brightness(1.15) drop-shadow(0 2px 8px rgba(0,0,0,.5));
+    }
+    .drop-count {
+      font-family: 'Inter', sans-serif; font-size: 5px; font-weight: 700;
+      fill: #fff; text-anchor: middle; dominant-baseline: middle; pointer-events: none;
+    }
+    .drop-pulse {
+      opacity: 0; fill: none; stroke-width: 1.5;
+      transform-origin: center; transform-box: fill-box;
+    }
+    .drop-group.active .drop-pulse { animation: pulse-ring 1.4s ease-out infinite; }
+    @keyframes pulse-ring {
+      0%   { transform: scale(0.8); opacity: .6; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+
+    #tooltip {
+      position: absolute; pointer-events: none;
+      background: var(--wrc-blue-dark); color: #fff;
+      border-radius: 6px; padding: 5px 11px; font-size: 11px; font-weight: 500;
+      white-space: nowrap; opacity: 0; transition: opacity .12s; z-index: 10;
+      box-shadow: var(--shadow-md); border-top: 2px solid var(--wrc-teal);
+    }
+    #tooltip.show { opacity: 1; }
+
+    #legend {
+      position: absolute; bottom: 14px; left: 16px;
+      background: rgba(13,61,110,.82); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: var(--r); padding: 10px 13px; z-index: 20;
+      font-size: 11px; color: rgba(255,255,255,.85);
+    }
+    .leg-row { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; }
+    .leg-row:last-child { margin-bottom: 0; }
+    .leg-dot { width: 9px; height: 13px; border-radius: 50% 50% 50% 50%/60% 60% 40% 40%; flex-shrink: 0; }
+
+    /* ── SIDE PANEL ── */
+    #panel {
+      position: absolute;
+      top: 10px; right: 14px;
+      width: var(--pw);
+      max-height: calc(100% - 24px);
+      background: var(--surf);
+      border-radius: var(--r-lg);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--wrc-blue);
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      z-index: 100;
+      box-shadow: var(--shadow-lg);
+      transition: transform .28s cubic-bezier(.4,0,.2,1), opacity .28s;
+    }
+    #panel.hidden { transform: translateX(calc(var(--pw) + 28px)); opacity: 0; pointer-events: none; }
+
+    #panel-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px 0; flex-shrink: 0;
+    }
+    #panel-badge {
+      font-size: 9.5px; font-weight: 600; letter-spacing: .1em;
+      text-transform: uppercase; padding: 3px 10px; border-radius: 20px;
+    }
+    #panel-badge.national      { background: var(--nat-l);  color: var(--nat); }
+    #panel-badge.african       { background: var(--afr-l);  color: var(--afr); }
+    #panel-badge.international { background: var(--intl-l); color: var(--intl); }
+    #panel-close {
+      width: 26px; height: 26px; border-radius: 50%; border: none;
+      background: var(--bg); cursor: pointer; font-size: 12px;
+      color: var(--txt2); display: flex; align-items: center; justify-content: center;
+      transition: background .12s; flex-shrink: 0;
+    }
+    #panel-close:hover { background: var(--nat-l); color: var(--wrc-blue); }
+    #panel h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 16px; font-weight: 600; padding: 8px 14px 2px;
+      color: var(--txt); line-height: 1.3;
+    }
+    #panel-subtitle {
+      font-size: 11px; color: var(--txt3);
+      padding: 0 14px 10px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    #panel-scrollable { overflow-y: auto; flex: 1; }
+    #partner-list { padding: 4px 0; }
+
+    /* partner list row — with logo thumb */
+    .p-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 14px; cursor: pointer; transition: background .1s;
+      border-bottom: 1px solid var(--border);
+    }
+    .p-row:last-child { border-bottom: none; }
+    .p-row:hover { background: var(--bg-subtle); }
+    .p-thumb {
+      width: 32px; height: 32px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--bg);
+      object-fit: contain; padding: 3px; flex-shrink: 0;
+    }
+    .p-thumb-placeholder {
+      width: 32px; height: 32px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--bg);
+      flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+      font-size: 9px; font-weight: 700; color: var(--txt3); letter-spacing: -.3px;
+    }
+    .p-num { font-size: 10px; color: var(--txt3); min-width: 16px; }
+    .p-info { flex: 1; min-width: 0; }
+    .p-name { font-size: 12px; font-weight: 500; color: var(--txt); line-height: 1.35; margin-bottom: 3px; }
+    .p-caps { display: flex; gap: 3px; flex-wrap: wrap; }
+    .cap-dot { font-size: 9px; padding: 2px 7px; border-radius: 20px; font-weight: 600; letter-spacing: .03em; }
+    .cap-dot.cb  { background: var(--cb-l); color: var(--cb-c); }
+    .cap-dot.kd  { background: var(--kd-l); color: var(--kd-c); }
+    .cap-dot.rdi { background: var(--rd-l); color: var(--rd-c); }
+    .p-arrow { color: var(--txt3); font-size: 14px; flex-shrink: 0; }
+
+    /* partner detail */
+    #partner-detail { padding: 14px; }
+    #partner-detail.hidden { display: none; }
+    #back-btn {
+      font-family: 'Inter', sans-serif; font-size: 11px; color: var(--txt2);
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 6px; padding: 4px 10px; cursor: pointer;
+      margin-bottom: 12px; display: inline-flex; align-items: center; gap: 4px;
+      transition: background .1s;
+    }
+    #back-btn:hover { background: var(--nat-l); border-color: var(--nat-l); color: var(--wrc-blue); }
+
+    /* logo in detail view */
+    #detail-logo-wrap {
+      display: flex; justify-content: center; align-items: center;
+      background: var(--bg-subtle); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px; margin-bottom: 12px; min-height: 72px;
+    }
+    #detail-logo {
+      max-height: 60px; max-width: 100%; object-fit: contain;
+    }
+    #detail-logo-wrap.hidden { display: none; }
+
+    #detail-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 15px; font-weight: 600; margin-bottom: 9px;
+      line-height: 1.35; color: var(--txt);
+    }
+    #detail-caps { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 11px; }
+    #detail-notes {
+      font-size: 12.5px; color: var(--txt2); line-height: 1.7;
+      margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    #detail-link {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11.5px; font-weight: 600; color: var(--wrc-blue);
+      text-decoration: none; padding: 6px 14px;
+      border: 1.5px solid var(--wrc-blue); border-radius: 20px;
+      transition: all .15s; letter-spacing: .03em;
+    }
+    #detail-link:hover { background: var(--nat-l); }
+    #detail-link.hidden { display: none; }
+
+    /* ── ANALYTICS ── */
+    #analytics-section {
+      background: var(--bg-subtle);
+      border-top: 2px solid var(--border);
+    }
+    .analytics-header {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      padding: 28px 28px 20px; border-bottom: 1px solid var(--border);
+      flex-wrap: wrap; gap: 16px;
+    }
+    .analytics-eyebrow {
+      font-size: 9px; letter-spacing: .16em; text-transform: uppercase;
+      color: var(--wrc-teal); font-weight: 600; margin-bottom: 4px;
+    }
+    .analytics-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px; font-weight: 600; color: var(--txt); margin-bottom: 3px;
+    }
+    .analytics-sub { font-size: 11.5px; color: var(--txt3); }
+    .kpi-bar {
+      display: flex; gap: 0; background: var(--surf);
+      border: 1px solid var(--border); border-radius: var(--r);
+      overflow: hidden; box-shadow: var(--shadow-sm); flex-shrink: 0;
+    }
+    .kpi {
+      display: flex; flex-direction: column; align-items: center;
+      padding: 10px 22px; gap: 2px;
+    }
+    .kpi + .kpi { border-left: 1px solid var(--border); }
+    .kpi-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px; font-weight: 400; line-height: 1;
+    }
+    .kpi-num.nat   { color: var(--wrc-blue); }
+    .kpi-num.afr   { color: var(--wrc-teal); }
+    .kpi-num.intl  { color: #B86200; }
+    .kpi-num.total { color: var(--txt); }
+    .kpi-lbl { font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--txt3); }
+
+    /* ── PIE GRID ── */
+    #pie-grid {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 20px;
+      padding: 24px 28px 48px;
+    }
+    @media (max-width: 960px) { #pie-grid { grid-template-columns: 1fr; } }
+
+    .pie-card {
+      background: var(--surf); border: 1px solid var(--border);
+      border-radius: var(--r-lg); overflow: hidden;
+      box-shadow: var(--shadow-sm); transition: box-shadow .2s;
+    }
+    .pie-card:hover { box-shadow: var(--shadow-md); }
+    .pie-card-header {
+      display: flex; align-items: center; gap: 10px;
+      padding: 15px 18px 12px; border-bottom: 1px solid var(--border);
+    }
+    .pie-card-accent { width: 3px; height: 22px; border-radius: 2px; flex-shrink: 0; }
+    .pie-card-title { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 600; color: var(--txt); }
+    .pie-card-count { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--txt3); }
+    .pie-card-body {
+      display: flex; align-items: center;
+      padding: 18px; gap: 16px;
+    }
+    .pie-wrap {
+      position: relative; flex-shrink: 0;
+      width: 120px; height: 120px;
+    }
+    .pie-wrap canvas {
+      width: 120px !important; height: 120px !important;
+      display: block;
+    }
+    .pie-center {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      text-align: center; pointer-events: none;
+    }
+    .pie-total {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px; color: var(--txt); line-height: 1; display: block;
+    }
+    .pie-total-lbl {
+      font-size: 9px; letter-spacing: .08em; text-transform: uppercase;
+      color: var(--txt3); white-space: nowrap; display: block; margin-top: 1px;
+    }
+    .pie-legend-list { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .pie-leg-item {
+      display: flex; align-items: center; gap: 8px;
+      cursor: pointer; padding: 4px 7px; border-radius: 6px;
+      transition: background .12s;
+    }
+    .pie-leg-item:hover { background: var(--bg); }
+    .pie-leg-item.active { background: var(--bg); outline: 1px solid var(--border-strong); }
+    .pie-leg-swatch { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+    .pie-leg-name { font-size: 11px; color: var(--txt2); flex: 1; line-height: 1.3; }
+    .pie-leg-count { font-size: 11.5px; font-weight: 600; color: var(--txt); min-width: 18px; text-align: right; }
+
+    .pie-drill { display: none; border-top: 1px solid var(--border); background: var(--bg-subtle); }
+    .pie-drill.open { display: block; }
+    .drill-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 14px; border-bottom: 1px solid var(--border); background: var(--surf);
+    }
+    .drill-title { font-size: 11.5px; font-weight: 600; color: var(--txt); }
+    .drill-close {
+      width: 22px; height: 22px; border-radius: 50%; border: none;
+      background: var(--bg); cursor: pointer; font-size: 11px;
+      color: var(--txt2); display: flex; align-items: center; justify-content: center;
+      transition: background .1s;
+    }
+    .drill-close:hover { background: var(--nat-l); color: var(--wrc-blue); }
+    .drill-list { padding: 4px 0; max-height: 220px; overflow-y: auto; }
+    .drill-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 5px 14px; font-size: 11.5px; color: var(--txt2);
+      border-bottom: 1px solid rgba(0,0,0,.04); line-height: 1.45;
+    }
+    .drill-item:last-child { border-bottom: none; }
+    .drill-num { font-size: 10px; color: var(--txt3); min-width: 16px; flex-shrink: 0; }
+    .drill-logo {
+      width: 22px; height: 22px; border-radius: 4px;
+      border: 1px solid var(--border); background: var(--bg);
+      object-fit: contain; padding: 2px; flex-shrink: 0;
+    }
+    .drill-logo-placeholder {
+      width: 22px; height: 22px; border-radius: 4px;
+      border: 1px solid var(--border); background: var(--bg);
+      flex-shrink: 0;
+    }
+
+    /* ── LOGO WALL ── */
+    #logo-wall-section {
+      background: var(--surf);
+      border-top: 2px solid var(--border);
+      padding: 32px 28px 48px;
+    }
+    .logo-wall-header {
+      display: flex; align-items: flex-end; gap: 12px;
+      margin-bottom: 24px;
+    }
+    .logo-wall-accent { width: 3px; height: 28px; border-radius: 2px; background: var(--wrc-teal); flex-shrink: 0; }
+    .logo-wall-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px; font-weight: 600; color: var(--txt);
+    }
+    .logo-wall-sub { font-size: 11px; color: var(--txt3); margin-top: 2px; }
+
+    .logo-wall-tabs {
+      display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap;
+    }
+    .lw-tab {
+      font-size: 11px; font-weight: 500; padding: 5px 14px; border-radius: 20px;
+      border: 1px solid var(--border); background: var(--bg);
+      color: var(--txt2); cursor: pointer; transition: all .15s;
+    }
+    .lw-tab:hover { border-color: var(--wrc-blue); color: var(--wrc-blue); }
+    .lw-tab.active[data-lw="all"]           { background: var(--wrc-blue-dark); color: #fff; border-color: var(--wrc-blue-dark); }
+    .lw-tab.active[data-lw="national"]      { background: var(--wrc-blue-mid);  color: #fff; border-color: var(--wrc-blue-mid); }
+    .lw-tab.active[data-lw="african"]       { background: var(--wrc-teal);      color: #fff; border-color: var(--wrc-teal); }
+    .lw-tab.active[data-lw="international"] { background: #E8860A;              color: #fff; border-color: #E8860A; }
+
+    .logo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 12px;
+    }
+    .logo-tile {
+      background: var(--bg-subtle); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 8px;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      transition: box-shadow .15s, border-color .15s; cursor: default;
+    }
+    .logo-tile:hover { box-shadow: var(--shadow-md); border-color: var(--border-strong); }
+    .logo-tile img {
+      width: 64px; height: 40px; object-fit: contain;
+    }
+    .logo-tile-name {
+      font-size: 8.5px; color: var(--txt3); text-align: center;
+      line-height: 1.3; max-width: 100%;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .logo-tile .scope-dot {
+      width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0;
+    }
+    .logo-tile[data-lw-scope="national"]      .scope-dot { background: var(--wrc-blue); }
+    .logo-tile[data-lw-scope="african"]       .scope-dot { background: var(--wrc-teal); }
+    .logo-tile[data-lw-scope="international"] .scope-dot { background: #E8860A; }
+    .logo-tile.lw-hidden { display: none; }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(27,95,170,.2); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(27,95,170,.4); }
+
+    @media (max-width: 720px) {
+      #map-section { height: 56vh; min-height: 320px; max-height: none; }
+      #panel { right: 8px; left: 8px; width: auto; max-height: calc(100% - 20px); }
+      .header-stats { display: none; }
+      .filter-group { margin-left: auto; }
+      .analytics-header { flex-direction: column; align-items: flex-start; }
+      #pie-grid { grid-template-columns: 1fr; padding: 16px; gap: 16px; }
+      .kpi-bar { width: 100%; }
+      #logo-wall-section { padding: 20px 16px 32px; }
+      .logo-grid { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- STICKY HEADER -->
+<header>
+  <div class="header-inner">
+    <img src="WRC logo CDR_landscape_NEW_page-0001.jpg" alt="Water Research Commission" class="brand-logo" onerror="this.style.display='none'" />
+    <div class="brand-sep"></div>
+    <div class="brand-text">
+      <span class="brand-eyebrow">Water Research Commission · 55 Years</span>
+      <div class="brand-title">Partnership Footprint</div>
+    </div>
+    <div class="header-stats">
+      <div class="hstat"><span class="hstat-num total" id="s-total">0</span><span class="hstat-lbl">Total</span></div>
+      <div class="hstat"><span class="hstat-num nat"   id="s-nat">0</span><span class="hstat-lbl">National</span></div>
+      <div class="hstat"><span class="hstat-num afr"   id="s-afr">0</span><span class="hstat-lbl">African</span></div>
+      <div class="hstat"><span class="hstat-num intl"  id="s-intl">0</span><span class="hstat-lbl">International</span></div>
+    </div>
+    <div class="filter-group">
+      <button class="filter-btn active" data-scope="all">All</button>
+      <button class="filter-btn" data-scope="national">National</button>
+      <button class="filter-btn" data-scope="african">African</button>
+      <button class="filter-btn" data-scope="international">International</button>
+      
+    </div>
+  </div>
+</header>
+
+<!-- MAP -->
+<div id="map-section">
+  <svg id="world-svg" viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+    <g id="land-layer"></g>
+    <g id="dots-layer"></g>
+  </svg>
+  <div id="tooltip"></div>
+  <div id="map-overlay-bottom"></div>
+
+  <div id="legend">
+    <div class="leg-row"><div class="leg-dot" style="background:#2E7DD4"></div> National</div>
+    <div class="leg-row"><div class="leg-dot" style="background:#00A99D"></div> African</div>
+    <div class="leg-row"><div class="leg-dot" style="background:#E8860A"></div> International</div>
+  </div>
+
+  <!-- PANEL -->
+  <div id="panel" class="hidden">
+    <div id="panel-head">
+      <div id="panel-badge"></div>
+      <button id="panel-close" aria-label="Close">&#x2715;</button>
+    </div>
+    <h2 id="panel-title"></h2>
+    <p id="panel-subtitle"></p>
+    <div id="panel-scrollable">
+      <div id="partner-list"></div>
+      <div id="partner-detail" class="hidden">
+        <button id="back-btn">&#8592; Back to list</button>
+        <div id="detail-logo-wrap">
+          <img id="detail-logo" src="" alt="" />
+        </div>
+        <h3 id="detail-name"></h3>
+        <div id="detail-caps"></div>
+        <p id="detail-notes"></p>
+        <a id="detail-link" href="#" target="_blank" rel="noopener">Visit website &#x2197;</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ANALYTICS -->
+<section id="analytics-section">
+  <div class="analytics-header">
+    <div>
+      <p class="analytics-eyebrow">Institutional Category Breakdown</p>
+      <h2 class="analytics-title">Partnership Analytics</h2>
+      <p class="analytics-sub">Click a pie segment or legend item to drill into partner names</p>
+    </div>
+    <div class="kpi-bar">
+      <div class="kpi"><span class="kpi-num total" id="kpi-total">0</span><span class="kpi-lbl">Partners</span></div>
+      <div class="kpi"><span class="kpi-num nat"   id="kpi-nat">0</span><span class="kpi-lbl">National</span></div>
+      <div class="kpi"><span class="kpi-num afr"   id="kpi-afr">0</span><span class="kpi-lbl">African</span></div>
+      <div class="kpi"><span class="kpi-num intl"  id="kpi-intl">0</span><span class="kpi-lbl">International</span></div>
+    </div>
+  </div>
+
+  <div id="pie-grid">
+    <div class="pie-card">
+      <div class="pie-card-header">
+        <div class="pie-card-accent" style="background:var(--wrc-blue)"></div>
+        <span class="pie-card-title">National Partners</span>
+        <span class="pie-card-count" id="nat-card-count"></span>
+      </div>
+      <div class="pie-card-body">
+        <div class="pie-wrap">
+          <canvas id="pie-national"></canvas>
+          <div class="pie-center">
+            <span class="pie-total" id="pie-total-national"></span>
+            <span class="pie-total-lbl">partners</span>
+          </div>
+        </div>
+        <div class="pie-legend-list" id="legend-national"></div>
+      </div>
+      <div class="pie-drill" id="drill-national">
+        <div class="drill-head">
+          <span class="drill-title" id="drill-title-national"></span>
+          <button class="drill-close" data-scope="national">&#x2715;</button>
+        </div>
+        <div class="drill-list" id="drill-list-national"></div>
+      </div>
+    </div>
+
+    <div class="pie-card">
+      <div class="pie-card-header">
+        <div class="pie-card-accent" style="background:var(--wrc-teal)"></div>
+        <span class="pie-card-title">African Partners</span>
+        <span class="pie-card-count" id="afr-card-count"></span>
+      </div>
+      <div class="pie-card-body">
+        <div class="pie-wrap">
+          <canvas id="pie-african"></canvas>
+          <div class="pie-center">
+            <span class="pie-total" id="pie-total-african"></span>
+            <span class="pie-total-lbl">partners</span>
+          </div>
+        </div>
+        <div class="pie-legend-list" id="legend-african"></div>
+      </div>
+      <div class="pie-drill" id="drill-african">
+        <div class="drill-head">
+          <span class="drill-title" id="drill-title-african"></span>
+          <button class="drill-close" data-scope="african">&#x2715;</button>
+        </div>
+        <div class="drill-list" id="drill-list-african"></div>
+      </div>
+    </div>
+
+    <div class="pie-card">
+      <div class="pie-card-header">
+        <div class="pie-card-accent" style="background:#E8860A"></div>
+        <span class="pie-card-title">International Partners</span>
+        <span class="pie-card-count" id="intl-card-count"></span>
+      </div>
+      <div class="pie-card-body">
+        <div class="pie-wrap">
+          <canvas id="pie-international"></canvas>
+          <div class="pie-center">
+            <span class="pie-total" id="pie-total-international"></span>
+            <span class="pie-total-lbl">partners</span>
+          </div>
+        </div>
+        <div class="pie-legend-list" id="legend-international"></div>
+      </div>
+      <div class="pie-drill" id="drill-international">
+        <div class="drill-head">
+          <span class="drill-title" id="drill-title-international"></span>
+          <button class="drill-close" data-scope="international">&#x2715;</button>
+        </div>
+        <div class="drill-list" id="drill-list-international"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LOGO WALL -->
+<section id="logo-wall-section">
+  <div class="logo-wall-header">
+    <div class="logo-wall-accent"></div>
+    <div>
+      <div class="logo-wall-title">Partner Logos</div>
+      <div class="logo-wall-sub">All partner institutions — filter by category</div>
+    </div>
+  </div>
+  <div class="logo-wall-tabs">
+    <button class="lw-tab active" data-lw="all">All</button>
+    <button class="lw-tab" data-lw="national">National</button>
+    <button class="lw-tab" data-lw="african">African</button>
+    <button class="lw-tab" data-lw="international">International</button>
+  </div>
+  <div class="logo-grid" id="logo-grid"></div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<script>
+
+// ── LOGO MAP: partner name → filename ──
+// Keys match the `name` field in PROVINCE_GROUPS exactly.
+const LOGO_MAP = {
+  // NATIONAL — Gauteng
+  "Water Institute of Southern Africa (WISA)":                        "Water Institute of Southern Africa (WISA) Biennial Conference.png",
+  "WISA Young Water Professionals (YWP)":                             "Water Institute of Southern Africa (WISA) Young Water Professional biennial symposium.png",
+  "WISA Biennial Conference":                                         "Water Institute of Southern Africa (WISA) Biennial Conference.png",
+  "SA Wetlands Society":                                              "Annual National Wetlands Indaba.png",
+  "South African International Water Week (SAIWW)":                   "Annual South African International Water week.png",
+  "SA Groundwater Association (GWD/GSSA)":                           "Groundwater biennial conference - Groundwater Division of the Geological Society of South Africa.jpg",
+  "SA Local Government Association (SALGA)":                         "",
+  "National Research Foundation (NRF)":                              "National Research Foundation and the Belmont Forum.jpg",
+  "Gauteng COGTA (GCOGTA)":                                          "Gauteng Cooperative.png",
+  "Council for Scientific and Industrial Research (CSIR)":           "Council for Scientific and Industrial Research (CSIR).png",
+  "EWSETA":                                                           "Energy & Water Sector Education Training Authority.png",
+  "National Science and Technology Forum (NSTF)":                    "National Science and Technology Forum (NSTF) Awards.png",
+  "Department of Science, Technology & Innovation (DSTI) – SASTEP":  "Department of Science, Technology and Innovation (DSTI).png",
+  "DSTI – Water RDI Roadmap Extension":                              "Department of Science, Technology and Innovation (DSTI).png",
+  "Technology Innovation Agency (TIA)":                              "Technology Innovation Agency (TIA).png",
+  "City of Tshwane":                                                  "",
+  "Council for Geoscience (CGS)":                                    "Council for Geoscience (CGS).png",
+  "DWS – Water & Sanitation Education Programme":                    "Department of Water and Sanitation (DWS).jpg",
+  "DWS – Shit Flow Diagram Capacity-Building Programme":             "Department of Water and Sanitation (DWS).jpg",
+  "Department of Water and Sanitation (DWS)":                        "Department of Water and Sanitation (DWS).jpg",
+  "Rand Water":                                                       "",
+  "National Institute for Communicable Diseases (NICD)":             "National Institute for Communicable Diseases (NICD).png",
+  "South African Weather Service (SAWS)":                            "South African Space Agency (SANSA) and South African 2.0.png",
+  "Department of Basic Education (DBE)":                             "Department of Basic Education (DBE).png",
+  "Johannesburg Water":                                               "Johannesburg Water.png",
+  "Development Bank of Southern Africa (DBSA)":                      "",
+  // NATIONAL — KwaZulu-Natal
+  "Institute of Municipal Engineering (IMESA)":                      "Institute of Municipal Engineering (IMESA).png",
+  "SA Hydrological Society":                                          "SA Hydrological Society.png",
+  "UKZN Global WASH Centre":                                         "UKZN Global Water, Sanitation and Hygiene (WASH) Research and Development (R&D) Centre.png",
+  "eThekwini Municipality":                                           "eThekwini Municipality.jpg",
+  "Society for Ecological Restoration – Africa Chapter":             "Africa Ecological Restoration Symposia.png",
+  // NATIONAL — Free State
+  "Combined Congress (Soil Science Society, Horticultural Sciences, Crop Production)": "Combined Congress.png",
+  // NATIONAL — Northern Cape
+  "Sol Plaatjie University (SPU)":                                   "Sol Plaatjie University (SPU).png",
+  // NATIONAL — Eastern Cape
+  "Eastern Cape COGTA, Provincial Disaster Management Centre & DWS": "Department of Water and Sanitation (DWS).jpg",
+  "Blue Crane Local Municipality":                                    "Blue Crane Local Municipality.png",
+  "Sarah Baartman District Municipality":                             "Sarah Baartman District Municipality.jpg",
+  "Sundays River Valley Local Municipality":                          "Sundays River Valley.png",
+  "Eastern Cape Office of the Premier":                               "",
+  // NATIONAL — Western Cape
+  "City of Cape Town Municipality (SASTEP – pilot sites)":           "City of Cape Town Municipality.png",
+  "Old Mutual Foundation":                                            "Old Mutual Foundation.png",
+  "Langeberg Local Municipality":                                     "Langeberg Local Municipality.jpg",
+  "Green Building Council of South Africa (GBCSA)":                  "The Green Building Council of South Africa (GBCSA).png",
+  "South African National Space Agency (SANSA)":                     "South African Space Agency (SANSA) and South African.png",
+  "Theewaterskloof Municipality (The Blue Deal & Dutch Water Authorities Collaboration)": "The ewaterkloof Municipality.png",
+  // NATIONAL — Limpopo
+  "Limpopo Office of the Premier":                                    "",
+  "Letaba Estates African Reality Trust (PTY) LTD":                  "Letaba Estates.png",
+  "Mopani District Municipality":                                     "",
+  "Greater Giyani Local Municipality":                                "",
+  "University of Limpopo & University of Venda":                     "",
+  // NATIONAL — Mpumalanga
+  "University of Mpumalanga":                                         "University of Mpumalanga.png",
+  // NATIONAL — North-West
+  "North-West University":                                            "North-West University.png",
+  // NATIONAL — Association of Water and Sanitation (Gauteng)
+  "Association of Water and Sanitation Institutions of SA (AWSISA)": "",
+  // AFRICAN
+  "SADC WaterNet":                                                    "WaterNet symposium.png",
+  "African Academy of Sciences (AAS)":                               "African Academy of Sciences (AAS).png",
+  "African Water & Sanitation Association (AfWASA)":                  "African Water and Sanitation Association (AfWASA).jpg",
+  "EDE International":                                                "",
+  // INTERNATIONAL
+  "Wetskills Foundation":                                             "Wetskills Foundation.png",
+  "WETSUS":                                                           "",
+  "Bill & Melinda Gates Foundation (BMGF)":                          "Gates Foundation.jpg",
+  "United Nations Environment Programme (UNEP)":                     "United Nations Environment Programme (UNEP).jpg",
+  "United Nations Children's Fund (UNICEF)":                         "United Nations Children's Fund (UNICEF).png",
+  "Global Water Research Coalition (GWRC)":                          "Global Water Research Coalition (GWRC).png",
+  "UNOPS Sanitation & Hygiene Fund":                                  "United Nations Sanitation & Hygiene Fund.png",
+  "Asian Institute of Technology (AIT)":                             "Asian Institute of Technology (AIT).jpg",
+  "Belmont Forum":                                                    "Belmont Forum.png",
+  "German Federal Ministry of Education and Research (BMBF)":        "Water Security for Africa (WASA) inter-Ministerial programme German.png",
+  "EU HORIZON Consortium (SOLICIR)":                                  "Solutions for Circular Water and Decentralisation (SOLICIR) project.png",
+  // Extra logos not in map data but shown in logo wall
+  "_Water JPI":                                                       "Water JPI.png",
+  "_Water4All":                                                       "Water4All.png",
+  "_BRICS Innovation Call":                                           "BRICS Innovation Call.jpg",
+  "_CPUT":                                                            "Cape Peninsula University of Technology (CPUT).png",
+  "_IWA":                                                             "International Water Association (IWA).png",
+  "_GCOGTA2":                                                         "Governance and Traditional Affairs (GCOGTA).png",
+};
+
+// ── LOGO WALL DATA: all logos with scope tag ──
+const LOGO_WALL = [
+  // National
+  { name:"Water Institute of Southern Africa (WISA)",          scope:"national",      img:"Water Institute of Southern Africa (WISA) Biennial Conference.png" },
+  { name:"WISA YWP Symposium",                                  scope:"national",      img:"Water Institute of Southern Africa (WISA) Young Water Professional biennial symposium.png" },
+  { name:"WISA Biennial Conference",                            scope:"national",      img:"Water Institute of Southern Africa (WISA) Biennial Conference.png" },
+  { name:"SA Wetlands Society",                                 scope:"national",      img:"Annual National Wetlands Indaba.png" },
+  { name:"South African Int'l Water Week",                      scope:"national",      img:"Annual South African International Water week.png" },
+  { name:"SA Groundwater Association",                          scope:"national",      img:"Groundwater biennial conference - Groundwater Division of the Geological Society of South Africa.jpg" },
+  { name:"NRF",                                                 scope:"national",      img:"National Research Foundation and the Belmont Forum.jpg" },
+  { name:"GCOGTA",                                              scope:"national",      img:"Gauteng Cooperative.png" },
+  { name:"CSIR",                                                scope:"national",      img:"Council for Scientific and Industrial Research (CSIR).png" },
+  { name:"EWSETA",                                              scope:"national",      img:"Energy & Water Sector Education Training Authority.png" },
+  { name:"NSTF Awards",                                         scope:"national",      img:"National Science and Technology Forum (NSTF) Awards.png" },
+  { name:"DSTI",                                                scope:"national",      img:"Department of Science, Technology and Innovation (DSTI).png" },
+  { name:"TIA",                                                 scope:"national",      img:"Technology Innovation Agency (TIA).png" },
+  { name:"Council for Geoscience",                              scope:"national",      img:"Council for Geoscience (CGS).png" },
+  { name:"DWS",                                                 scope:"national",      img:"Department of Water and Sanitation (DWS).jpg" },
+  { name:"NICD",                                                scope:"national",      img:"National Institute for Communicable Diseases (NICD).png" },
+  { name:"SAWS",                                                scope:"national",      img:"South African Space Agency (SANSA) and South African 2.0.png" },
+  { name:"DBE",                                                 scope:"national",      img:"Department of Basic Education (DBE).png" },
+  { name:"Johannesburg Water",                                  scope:"national",      img:"Johannesburg Water.png" },
+  { name:"IMESA",                                               scope:"national",      img:"Institute of Municipal Engineering (IMESA).png" },
+  { name:"SA Hydrological Society",                             scope:"national",      img:"SA Hydrological Society.png" },
+  { name:"UKZN WASH Centre",                                    scope:"national",      img:"UKZN Global Water, Sanitation and Hygiene (WASH) Research and Development (R&D) Centre.png" },
+  { name:"eThekwini Municipality",                              scope:"national",      img:"eThekwini Municipality.jpg" },
+  { name:"Africa Ecological Restoration",                       scope:"national",      img:"Africa Ecological Restoration Symposia.png" },
+  { name:"Combined Congress",                                   scope:"national",      img:"Combined Congress.png" },
+  { name:"Sol Plaatjie University",                             scope:"national",      img:"Sol Plaatjie University (SPU).png" },
+  { name:"Blue Crane Municipality",                             scope:"national",      img:"Blue Crane Local Municipality.png" },
+  { name:"Sarah Baartman Municipality",                         scope:"national",      img:"Sarah Baartman District Municipality.jpg" },
+  { name:"Sundays River Valley",                                scope:"national",      img:"Sundays River Valley.png" },
+  { name:"City of Cape Town",                                   scope:"national",      img:"City of Cape Town Municipality.png" },
+  { name:"Old Mutual Foundation",                               scope:"national",      img:"Old Mutual Foundation.png" },
+  { name:"Langeberg Municipality",                              scope:"national",      img:"Langeberg Local Municipality.jpg" },
+  { name:"GBCSA",                                               scope:"national",      img:"The Green Building Council of South Africa (GBCSA).png" },
+  { name:"SANSA",                                               scope:"national",      img:"South African Space Agency (SANSA) and South African.png" },
+  { name:"Theewaterskloof Municipality",                        scope:"national",      img:"The ewaterkloof Municipality.png" },
+  { name:"Letaba Estates",                                      scope:"national",      img:"Letaba Estates.png" },
+  { name:"University of Mpumalanga",                            scope:"national",      img:"University of Mpumalanga.png" },
+  { name:"North-West University",                               scope:"national",      img:"North-West University.png" },
+  { name:"CPUT",                                                scope:"national",      img:"Cape Peninsula University of Technology (CPUT).png" },
+  // African
+  { name:"SADC WaterNet",                                       scope:"african",       img:"WaterNet symposium.png" },
+  { name:"African Academy of Sciences",                         scope:"african",       img:"African Academy of Sciences (AAS).png" },
+  { name:"AfWASA",                                              scope:"african",       img:"African Water and Sanitation Association (AfWASA).jpg" },
+  // International
+  { name:"Wetskills Foundation",                                scope:"international", img:"Wetskills Foundation.png" },
+  { name:"Gates Foundation",                                    scope:"international", img:"Gates Foundation.jpg" },
+  { name:"UNEP",                                                scope:"international", img:"United Nations Environment Programme (UNEP).jpg" },
+  { name:"UNICEF",                                              scope:"international", img:"United Nations Children's Fund (UNICEF).png" },
+  { name:"GWRC",                                                scope:"international", img:"Global Water Research Coalition (GWRC).png" },
+  { name:"UN Sanitation & Hygiene Fund",                        scope:"international", img:"United Nations Sanitation & Hygiene Fund.png" },
+  { name:"AIT",                                                 scope:"international", img:"Asian Institute of Technology (AIT).jpg" },
+  { name:"Belmont Forum",                                       scope:"international", img:"Belmont Forum.png" },
+  { name:"BMBF / WASA",                                         scope:"international", img:"Water Security for Africa (WASA) inter-Ministerial programme German.png" },
+  { name:"EU HORIZON / SOLICIR",                                scope:"international", img:"Solutions for Circular Water and Decentralisation (SOLICIR) project.png" },
+  { name:"Water JPI",                                           scope:"international", img:"Water JPI.png" },
+  { name:"Water4All",                                           scope:"international", img:"Water4All.png" },
+  { name:"BRICS Innovation Call",                               scope:"international", img:"BRICS Innovation Call.jpg" },
+  { name:"IWA",                                                 scope:"international", img:"International Water Association (IWA).png" },
+];
+
+const PROVINCE_GROUPS = [
+  { id:"gauteng", label:"Gauteng", scope:"national", lat:-26.27, lng:28.11, partners:[
+    { name:"Water Institute of Southern Africa (WISA)", cb:true,  kd:true,  rdi:false, notes:"Strengthening technical capabilities via training for municipal water/wastewater management.", url:"https://wisa.org.za/" },
+    { name:"WISA Young Water Professionals (YWP)", cb:true,  kd:true,  rdi:false, notes:"WRC Co-convening of the WISA YWP Conferences in 2025, 2027 & 2029 to support and partner with WISA as an Anchor Partner to advance strategic objectives of knowledge dissemination, youth empowerment, sector collaboration, and public value.", url:"https://wisa.org.za/empowerment/young-water-professionals-ywp/" },
+    { name:"WISA Biennial Conference", cb:true,  kd:true,  rdi:false, notes:"WRC Co-convening of the WISA Biennial Conferences in 2026 & 2028 to support and partner with WISA as an Anchor Partner to advance strategic objectives of knowledge dissemination, water sector collaboration, and public value.", url:"https://wisa.org.za/" },
+    { name:"SA Wetlands Society", cb:true,  kd:true,  rdi:false, notes:"National Wetlands Indaba (knowledge-sharing and sector capacity).", url:"https://sawetlandsociety.org/" },
+    { name:"South African International Water Week (SAIWW)", cb:true,  kd:true,  rdi:false, notes:"Co-convening major sector event (knowledge dissemination, networking).", url:"https://saiww.co.za/" },
+    { name:"Association of Water and Sanitation Institutions of SA (AWSISA)", cb:true,  kd:true,  rdi:false, notes:"Knowledge Partner for the 2026 AWISISA Africa & Global South Water & Sanitation Dialogue, and to host strategic engagements in celebration of the WRC's 55 years anniversary (WRC@55) at the Dialogue.", url:"https://www.awsisa.org.za/" },
+    { name:"SA Groundwater Association (GWD/GSSA)", cb:true,  kd:true,  rdi:false, notes:"GWD/GSSA with specific reference to the planning and implementation of Biennial Groundwater Conference.", url:"https://gwd.org.za/" },
+    { name:"SA Local Government Association (SALGA)", cb:true,  kd:false, rdi:true,  notes:"Human capital development and support/advisory; linked to research & innovation for municipalities.", url:"https://www.salga.org.za/" },
+    { name:"National Research Foundation (NRF)", cb:true,  kd:true,  rdi:true,  notes:"The establishment of jointly funded Research Chairs under the auspices of the South African Research Chairs Initiative (SARChI).", url:"https://www.nrf.ac.za/" },
+    { name:"Gauteng COGTA (GCOGTA)", cb:true,  kd:true,  rdi:true,  notes:"Dissemination, technology demonstrations, municipal capacity building; spatial tools training.", url:"https://www.cogta.gov.za/" },
+    { name:"Council for Scientific and Industrial Research (CSIR)", cb:false, kd:true,  rdi:true,  notes:"Co-host knowledge sharing/dissemination and strategic RDI collaboration.", url:"https://www.csir.co.za/" },
+    { name:"EWSETA", cb:true,  kd:false, rdi:false, notes:"Skills development and bursary/coordination initiatives.", url:"https://ewseta.org.za/" },
+    { name:"National Science and Technology Forum (NSTF)", cb:false, kd:true,  rdi:false, notes:"Award sponsorship to profile/recognise innovation and contributions (knowledge/visibility).", url:"https://nstf.org.za/" },
+    { name:"Department of Science, Technology & Innovation (DSTI) – SASTEP", cb:false, kd:false, rdi:true,  notes:"SASTEP extension – for the implementation of the Earth Auger Remedial Project in Chris Hani District Municipality, eThekwini Banana City Housing Project and finalisation of Work Package 2 and 3.", url:"https://www.dsti.gov.za/" },
+    { name:"DSTI – Water RDI Roadmap Extension", cb:true,  kd:false, rdi:true,  notes:"Roadmap implementation incl. youth/postgraduate support and innovation demonstrations.", url:"https://www.dsti.gov.za/" },
+    { name:"Technology Innovation Agency (TIA)", cb:false, kd:false, rdi:true,  notes:"VVISDP Phase 2 to support municipal uptake of innovative water technology solutions.", url:"https://www.tia.org.za/" },
+    { name:"City of Tshwane", cb:false, kd:false, rdi:true,  notes:"Collaboration on agreed projects and joint monitoring (project-based).", url:"https://www.tshwane.gov.za/" },
+    { name:"Council for Geoscience (CGS)", cb:false, kd:false, rdi:true,  notes:"Research, geoscientific advice and development.", url:"https://www.geoscience.org.za/" },
+    { name:"DWS – Water & Sanitation Education Programme", cb:true,  kd:true,  rdi:false, notes:"Education programme implementation (awareness/education and outreach)." },
+    { name:"DWS – Shit Flow Diagram Capacity-Building Programme", cb:true,  kd:true,  rdi:false, notes:"Capacity-building programme for DWS and Water Services Authorities." },
+    { name:"Department of Water and Sanitation (DWS)", cb:false, kd:true,  rdi:true,  notes:"2nd addendum to the WRC-DWS MoA for WRC as an implementing partner to provide specialist support on validation and verification of existing lawful water use and compulsory licensing." },
+    { name:"Rand Water", cb:true,  kd:true,  rdi:true,  notes:"Jointly tackle national water challenges (climate, quality, services, capacity, technology investment).", url:"https://www.randwater.co.za/" },
+    { name:"National Institute for Communicable Diseases (NICD)", cb:true,  kd:false, rdi:true,  notes:"Water/environmental quality research and surveillance; capacity programmes.", url:"https://www.nicd.ac.za/" },
+    { name:"South African Weather Service (SAWS)", cb:true,  kd:true,  rdi:true,  notes:"Build and Operationalize a National Early Warning System to enhance preparation for flood disasters.", url:"https://www.weathersa.co.za/" },
+    { name:"Department of Basic Education (DBE)", cb:false, kd:true,  rdi:true,  notes:"Undertake and assist DBE with research and development of technology and innovation activities towards sustainable provision of water and sanitation to schools." },
+    { name:"Johannesburg Water", cb:false, kd:false, rdi:true,  notes:"Innovation showcase related to water and sanitation, test beds for demonstration of RDI solutions and knowledge exchange.", url:"https://www.johannesburgwater.co.za/" },
+    { name:"Development Bank of Southern Africa (DBSA)", cb:false, kd:false, rdi:true,  notes:"Research projects on non-revenue water, performance-based contracts and aquifers as water source.", url:"https://www.dbsa.org/" }
+  ]},
+  { id:"kwazulu-natal", label:"KwaZulu-Natal", scope:"national", lat:-29.85, lng:31.02, partners:[
+    { name:"Institute of Municipal Engineering (IMESA)", cb:true,  kd:true,  rdi:false, notes:"Training workshops/capacity building for municipalities; best-practice guidance.", url:"https://imesa.org.za/" },
+    { name:"SA Hydrological Society", cb:true,  kd:true,  rdi:false, notes:"Symposium and workshops (professional knowledge exchange).", url:"https://www.southafricanhydrologicalsociety.org.za/" },
+    { name:"UKZN Global WASH Centre", cb:true,  kd:true,  rdi:true,  notes:"Centre positioning plus implementation of water research projects and stakeholder engagements.", url:"https://washcentre.ukzn.ac.za/" },
+    { name:"eThekwini Municipality", cb:false, kd:false, rdi:true,  notes:"Strategic collaboration to strengthen water and sanitation research and innovation.", url:"https://www.durban.gov.za/" },
+    { name:"Society for Ecological Restoration – Africa Chapter", cb:true,  kd:true,  rdi:false, notes:"Co-convene the annual Africa Ecological Restoration Symposia targeting researchers, practitioners, and policy makers.", url:"https://chapter.ser.org/africa/" }
+  ]},
+  { id:"free-state", label:"Free State", scope:"national", lat:-28.45, lng:26.72, partners:[
+    { name:"Combined Congress (Soil Science Society, Horticultural Sciences, Crop Production)", cb:false, kd:true,  rdi:false, notes:"Co-convene annual congress; student support and awards (knowledge-sharing platform).", url:"https://combinedcongress.org.za/" }
+  ]},
+  { id:"northern-cape", label:"Northern Cape", scope:"national", lat:-29.04, lng:23.55, partners:[
+    { name:"Sol Plaatjie University (SPU)", cb:true,  kd:false, rdi:true,  notes:"Establishment of Arid Regional Water Research Center to build RDI capacity and address regional challenges.", url:"https://www.spu.ac.za/index.php/arid-region-water-research-centre/" }
+  ]},
+  { id:"eastern-cape", label:"Eastern Cape", scope:"national", lat:-33.0, lng:27.9, partners:[
+    { name:"Eastern Cape COGTA, Provincial Disaster Management Centre & DWS", cb:true,  kd:true,  rdi:true,  notes:"Skills transfer/capacity building, workshops, knowledge network plus fit-for-purpose innovations.", url:"https://www.eccogta.gov.za/" },
+    { name:"Blue Crane Local Municipality", cb:false, kd:false, rdi:true,  notes:"Pilot research project testing ProtApp technology for water/wastewater treatment works.", url:"https://www.bcrm.gov.za/" },
+    { name:"Sarah Baartman District Municipality", cb:false, kd:false, rdi:true,  notes:"Projects on climate change, food security, water quality and water resources management.", url:"https://www.sarahbaartman.co.za/" },
+    { name:"Sundays River Valley Local Municipality", cb:false, kd:false, rdi:true,  notes:"Project-based collaboration in water research and innovation.", url:"https://www.srvm.gov.za/" },
+    { name:"Eastern Cape Office of the Premier", cb:true,  kd:true,  rdi:true,  notes:"Strategic collaboration in research, development and innovation, knowledge dissemination, coordination of strategic stakeholder engagements, technology and innovation collaboration, and capacity building and training to address water and sanitation challenges in the Eastern Cape Province." }
+  ]},
+  { id:"western-cape", label:"Western Cape", scope:"national", lat:-33.93, lng:18.42, partners:[
+    { name:"City of Cape Town Municipality (SASTEP – pilot sites)", cb:false, kd:false, rdi:true,  notes:"SASTEP Project – Demonstration and installation of selected innovative sanitation technologies at 5 pilot sites in the City of Cape Town.", url:"https://www.capetown.gov.za/" },
+    { name:"Old Mutual Foundation", cb:false, kd:false, rdi:true,  notes:"Project-based funding partnership.", url:"https://www.oldmutual.co.za/about/" },
+    { name:"Langeberg Local Municipality", cb:false, kd:false, rdi:true,  notes:"Pilot research project testing the ProtApp technology for application in Water Treatment and Wastewater Treatment Works.", url:"https://www.langeberg.gov.za/" },
+    { name:"Green Building Council of South Africa (GBCSA)", cb:false, kd:false, rdi:true,  notes:"Development of a water and sanitation efficiency guide for green buildings in South Africa.", url:"https://www.gbcsa.org.za/" },
+    { name:"South African National Space Agency (SANSA)", cb:false, kd:false, rdi:true,  notes:"Build and Operationalize a National Early Warning System to enhance preparation for flood disasters and to build resilience.", url:"https://www.sansa.org.za/" },
+    { name:"Theewaterskloof Municipality (The Blue Deal & Dutch Water Authorities Collaboration)", cb:false, kd:false, rdi:true,  notes:"SASTEP Project – Collaboration in demonstration of innovative sanitation technologies in Villiersdorp." }
+  ]},
+  { id:"limpopo", label:"Limpopo", scope:"national", lat:-23.9, lng:29.45, partners:[
+    { name:"Limpopo Office of the Premier", cb:true,  kd:false, rdi:true,  notes:"Strengthen enabling environment; climate resilience and multiple-use water services (project-based).", url:"https://www.limpopo.gov.za/" },
+    { name:"Letaba Estates African Reality Trust (PTY) LTD", cb:false, kd:false, rdi:true,  notes:"Research studies on hydropower potential and irrigation modernisation.", url:"https://www.letaba.com/le" },
+    { name:"Mopani District Municipality", cb:false, kd:false, rdi:true,  notes:"Strategic collaboration in water/sanitation research and innovation (project-based).", url:"https://www.mopani.gov.za/" },
+    { name:"Greater Giyani Local Municipality", cb:false, kd:false, rdi:true,  notes:"Strategic collaboration in water/sanitation research and innovation (project-based).", url:"https://www.greatergiyani.gov.za/" },
+    { name:"University of Limpopo & University of Venda", cb:true,  kd:true,  rdi:true,  notes:"Centres of Excellence (CoE) in science and technology to stimulate sustained distinction in research while simultaneously generating highly qualified human resource capacity.", url:"https://www.ul.ac.za/" }
+  ]},
+  { id:"mpumalanga", label:"Mpumalanga", scope:"national", lat:-25.56, lng:30.53, partners:[
+    { name:"University of Mpumalanga", cb:true,  kd:false, rdi:true,  notes:"Anchor university for provincial RDI collaboration; supports addressing provincial water challenges.", url:"https://www.ump.ac.za/" }
+  ]},
+  { id:"north-west", label:"North-West", scope:"national", lat:-26.66, lng:25.45, partners:[
+    { name:"North-West University", cb:true,  kd:false, rdi:true,  notes:"Anchor university for provincial RDI collaboration (project-based partnership).", url:"https://www.nwu.ac.za/" }
+  ]},
+  { id:"sadc-waternetonline", label:"Zimbabwe (SADC WaterNet)", scope:"african", lat:-17.83, lng:31.05, partners:[
+    { name:"SADC WaterNet", cb:true,  kd:true,  rdi:true,  notes:"Symposia/masterclasses/summer school/MSc programme and joint publications.", url:"https://www.waternetonline.org/" }
+  ]},
+  { id:"kenya-aas", label:"Kenya", scope:"african", lat:-1.29, lng:36.82, partners:[
+    { name:"African Academy of Sciences (AAS)", cb:false, kd:true,  rdi:true,  notes:"Exchange information/technologies and best practice; publications; co-convening events.", url:"https://aasciences.africa/" }
+  ]},
+  { id:"cote-divoire", label:"Côte d'Ivoire", scope:"african", lat:5.35, lng:-4.00, partners:[
+    { name:"African Water & Sanitation Association (AfWASA)", cb:true,  kd:true,  rdi:true,  notes:"Human capital development, innovation sharing/co-learning, test sites for demonstrations.", url:"https://afwasa.org/en" }
+  ]},
+  { id:"senegal", label:"Senegal", scope:"african", lat:14.72, lng:-17.47, partners:[
+    { name:"EDE International", cb:false, kd:false, rdi:true,  notes:"Implement innovative sanitation technology demonstration projects in Africa.", url:"https://www.cabinetede.com/en" }
+  ]},
+  { id:"netherlands", label:"Netherlands", scope:"international", lat:52.37, lng:4.90, partners:[
+    { name:"Wetskills Foundation", cb:true,  kd:true,  rdi:false, notes:"Programme collaboration to empower young talent; learning and exchange.", url:"https://wetskills.com/" },
+    { name:"WETSUS", cb:true,  kd:false, rdi:false, notes:"A 2-year pilot to support South African students enrolled in the WETSUS Water postgraduate programmes.", url:"https://www.wetsus.nl/" }
+  ]},
+  { id:"usa", label:"United States of America", scope:"international", lat:38.90, lng:-97.00, partners:[
+    { name:"Bill & Melinda Gates Foundation (BMGF)", cb:false, kd:true,  rdi:false, notes:"WASH communication support and awareness mainstreaming.", url:"https://www.gatesfoundation.org/" },
+    { name:"United Nations Environment Programme (UNEP)", cb:false, kd:false, rdi:true,  notes:"Small-Scale Funding Agreement on Project 'Wastewater Surveillance for Africa (WWS) in Africa'.", url:"https://www.unep.org/" },
+    { name:"United Nations Children's Fund (UNICEF)", cb:true,  kd:true,  rdi:true,  notes:"Collaboration on joint water resources and ecosystems, WASH, water quality, climate change, food systems and nutrition, youth and sanitation, and citizen science projects.", url:"https://www.unicef.org/" }
+  ]},
+  { id:"australia", label:"Australia", scope:"international", lat:-25.27, lng:133.78, partners:[
+    { name:"Global Water Research Coalition (GWRC)", cb:false, kd:true,  rdi:true,  notes:"Generate/exchange/communicate knowledge through research collaborations (urban water cycle).", url:"https://globalwaterresearchcoalition.net/" }
+  ]},
+  { id:"switzerland", label:"Switzerland", scope:"international", lat:46.95, lng:8.23, partners:[
+    { name:"UNOPS Sanitation & Hygiene Fund", cb:true,  kd:true,  rdi:true,  notes:"Knowledge sharing/joint learning and joint activities to promote uptake of non-sewered sanitation solutions.", url:"https://www.shfund.org/" }
+  ]},
+  { id:"thailand", label:"Thailand (AIT)", scope:"international", lat:13.75, lng:100.52, partners:[
+    { name:"Asian Institute of Technology (AIT)", cb:true,  kd:false, rdi:true,  notes:"Research/development and academic exchange on SDG6 (water and sanitation).", url:"https://ait.ac.th/" }
+  ]},
+  { id:"panama", label:"Panama", scope:"international", lat:8.99, lng:-79.52, partners:[
+    { name:"Belmont Forum", cb:false, kd:true,  rdi:true,  notes:"The multilateral partnership with National Research Foundation on the Africa Regional Call. WRC is co-funding 1 project under the theme Water-Energy-Food Health Nexus.", url:"https://belmontforum.org/about/" }
+  ]},
+  { id:"germany", label:"Germany", scope:"international", lat:51.16, lng:10.45, partners:[
+    { name:"German Federal Ministry of Education and Research (BMBF)", cb:false, kd:true,  rdi:true,  notes:"Water Security for Africa (WASA) inter-Ministerial programme: WRC and BMBF support innovative research projects that improve water supply and sanitation in Southern Africa.", url:"https://www.bmftr.bund.de/EN/Home/home_node.html" }
+  ]},
+  { id:"belgium", label:"Belgium", scope:"international", lat:50.85, lng:4.35, partners:[
+    { name:"EU HORIZON Consortium (SOLICIR)", cb:false, kd:false, rdi:true,  notes:"The SOLICIR (Solutions for Circular Water and Decentralisation) project addresses the growing need for widespread adoption and deployment of circular and decentralised water management solutions.", url:"https://research-and-innovation.ec.europa.eu/funding/funding-opportunities/funding-programmes-and-open-calls/horizon-europe_en" }
+  ]}
+];
+
+const ANALYTICS_DATA = {
+  national: [
+    { cat:"Professional Associations", partners:["Institute of Municipal Engineering (IMESA)","Water Institute of Southern Africa (WISA)","WISA Young Water Professionals (YWP)","WISA Biennial Conference","SA Hydrological Society","SA Wetlands Society","South African International Water Week (SAIWW)","Association of Water and Sanitation Institutions of SA (AWSISA)","SA Groundwater Association (GWD/GSSA)","Society for Ecological Restoration – Africa Chapter","National Science and Technology Forum (NSTF)","Combined Congress (Soil Science Society, Horticultural Sciences, Crop Production)"] },
+    { cat:"Municipalities & Water Boards", partners:["City of Cape Town Municipality (SASTEP – pilot sites)","Blue Crane Local Municipality","City of Tshwane","eThekwini Municipality","Sarah Baartman District Municipality","Mopani District Municipality","Greater Giyani Local Municipality","Sundays River Valley Local Municipality","Theewaterskloof Municipality (The Blue Deal & Dutch Water Authorities Collaboration)","Johannesburg Water","Langeberg Local Municipality","Rand Water"] },
+    { cat:"Government Departments & Agencies", partners:["Department of Science, Technology & Innovation (DSTI) – SASTEP","DSTI – Water RDI Roadmap Extension","Technology Innovation Agency (TIA)","South African Weather Service (SAWS)","Department of Water and Sanitation (DWS)","DWS – Water & Sanitation Education Programme","DWS – Shit Flow Diagram Capacity-Building Programme","Gauteng COGTA (GCOGTA)","Eastern Cape COGTA, Provincial Disaster Management Centre & DWS","Limpopo Office of the Premier","South African National Space Agency (SANSA)","SA Local Government Association (SALGA)","Department of Basic Education (DBE)","Eastern Cape Office of the Premier","EWSETA"] },
+    { cat:"Science Councils & Research Bodies", partners:["Council for Scientific and Industrial Research (CSIR)","National Research Foundation (NRF)","Council for Geoscience (CGS)","National Institute for Communicable Diseases (NICD)","Development Bank of Southern Africa (DBSA)"] },
+    { cat:"Academic Institutions", partners:["Sol Plaatjie University (SPU)","UKZN Global WASH Centre","University of Mpumalanga","North-West University","University of Limpopo & University of Venda"] },
+    { cat:"Private Sector & Foundations", partners:["Old Mutual Foundation","Letaba Estates African Reality Trust (PTY) LTD","Green Building Council of South Africa (GBCSA)"] }
+  ],
+  african: [
+    { cat:"Regional Networks",   partners:["SADC WaterNet"] },
+    { cat:"Associations",        partners:["African Water & Sanitation Association (AfWASA)"] },
+    { cat:"Science & Academy",   partners:["African Academy of Sciences (AAS)"] },
+    { cat:"Private Sector",      partners:["EDE International"] }
+  ],
+  international: [
+    { cat:"Capacity Building & Academic", partners:["Wetskills Foundation","WETSUS","Asian Institute of Technology (AIT)"] },
+    { cat:"UN & Multilateral Entities",   partners:["United Nations Environment Programme (UNEP)","United Nations Children's Fund (UNICEF)","UNOPS Sanitation & Hygiene Fund","Belmont Forum"] },
+    { cat:"Foundations",                  partners:["Bill & Melinda Gates Foundation (BMGF)"] },
+    { cat:"Government Ministries",        partners:["German Federal Ministry of Education and Research (BMBF)"] },
+    { cat:"Research Coalitions & Consortia", partners:["Global Water Research Coalition (GWRC)","EU HORIZON Consortium (SOLICIR)"] }
+  ]
+};
+
+const PIE_PALETTES = {
+  national:      ["#1B5FAA","#2E7DD4","#5BA3E8","#8DC4F4","#B8DAFB","#D0ECFC"],
+  african:       ["#00A99D","#00CFC1","#4DDDD5","#99EDE8"],
+  international: ["#E8860A","#F5A030","#F7B95A","#FAD08A","#FDE8C8"]
+};
+
+// ── helper: get logo src for a partner name ──
+function getLogo(name) { return LOGO_MAP[name] || ""; }
+
+// ── initials fallback ──
+function initials(name) {
+  return name.split(/[\s\(\)\/\-]+/).filter(w => /^[A-Z]/.test(w)).slice(0,2).map(w=>w[0]).join("") || name.slice(0,2).toUpperCase();
+}
+
+/* ── MAP ENGINE ── */
+function project(lat, lng, W=1000, H=500) {
+  const x = (lng + 180) / 360 * W;
+  const r = lat * Math.PI / 180;
+  const y = H/2 - (W/(2*Math.PI)) * Math.log(Math.tan(Math.PI/4 + r/2));
+  return [x, Math.max(0, Math.min(H, y))];
+}
+
+let activeScope = "all";
+let activeDotEl = null;
+let currentGroup = null;
+const SVG_NS = "http://www.w3.org/2000/svg";
+const scopeColor = { national:"#2E7DD4", african:"#00A99D", international:"#E8860A" };
+
+function el(tag, attrs) {
+  const e = document.createElementNS(SVG_NS, tag);
+  for (const [k,v] of Object.entries(attrs||{})) e.setAttribute(k,v);
+  return e;
+}
+
+function dropletPath(cx, cy, w, h) {
+  const rx=w/2, bodyH=h*0.6, bodyTop=cy, bodyBot=cy+bodyH, tipY=cy+h;
+  return `M${cx},${tipY} C${cx-rx*0.6},${bodyBot} ${cx-rx},${bodyBot-bodyH*0.2} ${cx-rx},${bodyTop+bodyH*0.3} A${rx},${rx*0.9} 0 1 1 ${cx+rx},${bodyTop+bodyH*0.3} C${cx+rx},${bodyBot-bodyH*0.2} ${cx+rx*0.6},${bodyBot} ${cx},${tipY}Z`;
+}
+
+async function loadWorld() {
+  try {
+    const res = await fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json");
+    const world = await res.json();
+    const countries = topojson.feature(world, world.objects.countries);
+    const landLayer = document.getElementById("land-layer");
+    const SA_ID = "710";
+    countries.features.forEach(f => {
+      const isSA = f.id && String(f.id) === SA_ID;
+      const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
+      polys.forEach(poly => poly.forEach(ring => {
+        let d = "";
+        ring.forEach((pt,i) => {
+          const [x,y] = project(pt[1], pt[0]);
+          d += (i===0?"M":"L") + x.toFixed(1) + "," + y.toFixed(1);
+        });
+        d += "Z";
+        const path = el("path", {d});
+        if (isSA) path.classList.add("sa-country");
+        landLayer.appendChild(path);
+      }));
+    });
+  } catch(e) { console.warn("World tiles:", e); }
+  buildDroplets();
+  updateStats();
+}
+
+function buildDroplets() {
+  const dotsLayer = document.getElementById("dots-layer");
+  dotsLayer.innerHTML = "";
+  const tooltip = document.getElementById("tooltip");
+  const svg = document.getElementById("world-svg");
+
+  PROVINCE_GROUPS.forEach((grp, i) => {
+    const [bx, by] = project(grp.lat, grp.lng);
+    const color = scopeColor[grp.scope];
+    const isNat = grp.scope === "national";
+    const dw = isNat ? 7 : 13;
+    const dh = isNat ? 10 : 18;
+    const cx = bx, cy = by - dh;
+
+    const g = el("g", { class:"drop-group", "data-index":i, "data-scope":grp.scope, tabindex:"0", role:"button", "aria-label":grp.label });
+    const pulse = el("circle", { cx, cy: cy + dh*0.35, r: dw*0.7, stroke: color, class:"drop-pulse" });
+    g.appendChild(pulse);
+    const drop = el("path", { d: dropletPath(cx, cy, dw, dh), fill: color, "fill-opacity":"0.92", stroke:"rgba(255,255,255,0.7)", "stroke-width":"0.7", class:"drop-shape" });
+    g.appendChild(drop);
+    if (!isNat && grp.partners.length > 1) {
+      const t = el("text", { x:cx, y:cy+dh*0.3, class:"drop-count" });
+      t.textContent = grp.partners.length;
+      g.appendChild(t);
+    }
+    dotsLayer.appendChild(g);
+
+    g.addEventListener("mouseenter", () => {
+      const svgRect = svg.getBoundingClientRect();
+      const mapRect = document.getElementById("map-section").getBoundingClientRect();
+      const scaleX = svgRect.width/1000, scaleY = svgRect.height/500;
+      tooltip.textContent = grp.label + " · " + grp.partners.length + " partner" + (grp.partners.length!==1?"s":"");
+      tooltip.classList.add("show");
+      tooltip.style.left = (bx*scaleX + svgRect.left - mapRect.left - tooltip.offsetWidth/2) + "px";
+      tooltip.style.top  = ((cy-8)*scaleY + svgRect.top - mapRect.top - 28) + "px";
+    });
+    g.addEventListener("mouseleave", () => tooltip.classList.remove("show"));
+    g.addEventListener("click", () => openGroup(i, g));
+    g.addEventListener("keydown", e => { if(e.key==="Enter"||e.key===" ") openGroup(i,g); });
+  });
+  applyFilters();
+}
+
+function openGroup(index, dotEl) {
+  if (activeDotEl) activeDotEl.classList.remove("active");
+  activeDotEl = dotEl; dotEl.classList.add("active");
+  currentGroup = PROVINCE_GROUPS[index];
+  const badge = document.getElementById("panel-badge");
+  badge.textContent = currentGroup.scope.charAt(0).toUpperCase() + currentGroup.scope.slice(1);
+  badge.className = currentGroup.scope;
+  document.getElementById("panel-title").textContent = currentGroup.label;
+  document.getElementById("panel-subtitle").textContent = currentGroup.partners.length + " partner institution" + (currentGroup.partners.length!==1?"s":"");
+  document.getElementById("partner-detail").classList.add("hidden");
+  buildPartnerList(currentGroup.partners);
+  document.getElementById("partner-list").style.display = "";
+  document.getElementById("panel").classList.remove("hidden");
+}
+
+function buildPartnerList(partners) {
+  const list = document.getElementById("partner-list");
+  list.innerHTML = "";
+  const capLabels = { cb:"Capacity Building", kd:"Knowledge", rdi:"RD&I" };
+  partners.forEach((p,i) => {
+    const row = document.createElement("div");
+    row.className = "p-row";
+    const caps = [p.cb&&"cb", p.kd&&"kd", p.rdi&&"rdi"].filter(Boolean);
+    const logo = getLogo(p.name);
+    const thumbHTML = logo
+      ? `<img class="p-thumb" src="${logo}" alt="${p.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
+        + `<div class="p-thumb-placeholder" style="display:none">${initials(p.name)}</div>`
+      : `<div class="p-thumb-placeholder">${initials(p.name)}</div>`;
+    row.innerHTML = `${thumbHTML}<span class="p-num">${i+1}</span><div class="p-info"><div class="p-name">${p.name}</div><div class="p-caps">${caps.map(c=>`<span class="cap-dot ${c}">${capLabels[c]}</span>`).join("")}</div></div><span class="p-arrow">&#8250;</span>`;
+    row.addEventListener("click", () => openDetail(p));
+    list.appendChild(row);
+  });
+}
+
+function openDetail(p) {
+  document.getElementById("partner-list").style.display = "none";
+  const det = document.getElementById("partner-detail");
+  det.classList.remove("hidden");
+
+  // logo
+  const logo = getLogo(p.name);
+  const logoWrap = document.getElementById("detail-logo-wrap");
+  const logoImg  = document.getElementById("detail-logo");
+  if (logo) {
+    logoImg.src = logo;
+    logoImg.alt = p.name;
+    logoImg.onerror = () => logoWrap.classList.add("hidden");
+    logoWrap.classList.remove("hidden");
+  } else {
+    logoWrap.classList.add("hidden");
+  }
+
+  document.getElementById("detail-name").textContent = p.name;
+  const caps = document.getElementById("detail-caps");
+  caps.innerHTML = "";
+  [{key:"cb",label:"Capacity Building"},{key:"kd",label:"Knowledge Dissemination"},{key:"rdi",label:"RD&I"}].forEach(c => {
+    if (p[c.key]) { const s = document.createElement("span"); s.className="cap-dot "+c.key; s.textContent=c.label; caps.appendChild(s); }
+  });
+  document.getElementById("detail-notes").textContent = p.notes;
+  const link = document.getElementById("detail-link");
+  if (p.url && p.url !== "#") { link.href=p.url; link.classList.remove("hidden"); }
+  else { link.classList.add("hidden"); }
+}
+
+document.getElementById("back-btn").addEventListener("click", () => {
+  document.getElementById("partner-detail").classList.add("hidden");
+  document.getElementById("partner-list").style.display = "";
+  if (currentGroup) buildPartnerList(currentGroup.partners);
+});
+
+document.getElementById("panel-close").addEventListener("click", () => {
+  document.getElementById("panel").classList.add("hidden");
+  if (activeDotEl) { activeDotEl.classList.remove("active"); activeDotEl = null; }
+});
+
+document.querySelectorAll(".filter-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeScope = btn.dataset.scope;
+    applyFilters(); updateStats();
+  });
+});
+
+function groupVisible(grp) { return activeScope==="all" || grp.scope===activeScope; }
+function applyFilters() {
+  document.querySelectorAll(".drop-group").forEach(dot => {
+    const i = parseInt(dot.dataset.index);
+    dot.style.display = groupVisible(PROVINCE_GROUPS[i]) ? "" : "none";
+  });
+}
+
+function updateStats() {
+  const vis   = PROVINCE_GROUPS.filter(groupVisible);
+  const total = vis.reduce((s,g)=>s+g.partners.length,0);
+  const nat   = vis.filter(g=>g.scope==="national").reduce((s,g)=>s+g.partners.length,0);
+  const afr   = vis.filter(g=>g.scope==="african").reduce((s,g)=>s+g.partners.length,0);
+  const intl  = vis.filter(g=>g.scope==="international").reduce((s,g)=>s+g.partners.length,0);
+  ["s-total","kpi-total"].forEach(id => document.getElementById(id).textContent = total);
+  ["s-nat","kpi-nat"].forEach(id => document.getElementById(id).textContent = nat);
+  ["s-afr","kpi-afr"].forEach(id => document.getElementById(id).textContent = afr);
+  ["s-intl","kpi-intl"].forEach(id => document.getElementById(id).textContent = intl);
+}
+
+/* ── PIE CHARTS ── */
+const pieCharts = {};
+
+function buildPieCharts() {
+  ["national","african","international"].forEach(scope => {
+    const data   = ANALYTICS_DATA[scope];
+    const labels = data.map(d => d.cat);
+    const counts = data.map(d => d.partners.length);
+    const colors = PIE_PALETTES[scope];
+    const total  = counts.reduce((a,b)=>a+b,0);
+
+    document.getElementById("pie-total-" + scope).textContent = total;
+    const scopeKey = { national:"nat", african:"afr", international:"intl" }[scope];
+    const cardCount = document.getElementById(scopeKey + "-card-count");
+    if (cardCount) cardCount.textContent = total + " partners";
+
+    const canvas = document.getElementById("pie-" + scope);
+    canvas.width  = 120;
+    canvas.height = 120;
+
+    const ctx = canvas.getContext("2d");
+    pieCharts[scope] = new Chart(ctx, {
+      type: "doughnut",
+      data: {
+        labels,
+        datasets: [{
+          data: counts,
+          backgroundColor: colors,
+          borderColor: "#ffffff",
+          borderWidth: 2.5,
+          hoverOffset: 7
+        }]
+      },
+      options: {
+        responsive: false,
+        cutout: "62%",
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: "#0D3D6E",
+            titleFont: { family:"'Inter',sans-serif", size:11, weight:"600" },
+            bodyFont:  { family:"'Inter',sans-serif", size:11 },
+            padding: 8,
+            callbacks: { label: c => "  " + c.label + ": " + c.parsed + " partner" + (c.parsed!==1?"s":"") }
+          }
+        },
+        onClick: (evt, elements) => { if (elements.length) openDrill(scope, elements[0].index); }
+      }
+    });
+
+    const legendEl = document.getElementById("legend-" + scope);
+    legendEl.innerHTML = "";
+    data.forEach((row, i) => {
+      const item = document.createElement("div");
+      item.className = "pie-leg-item";
+      item.innerHTML = `<span class="pie-leg-swatch" style="background:${colors[i%colors.length]}"></span><span class="pie-leg-name">${row.cat}</span><span class="pie-leg-count">${row.partners.length}</span>`;
+      item.addEventListener("click", () => openDrill(scope, i));
+      legendEl.appendChild(item);
+    });
+
+    document.querySelector(`.drill-close[data-scope="${scope}"]`)
+      .addEventListener("click", () => closeDrill(scope));
+  });
+}
+
+function openDrill(scope, index) {
+  const row    = ANALYTICS_DATA[scope][index];
+  const colors = PIE_PALETTES[scope];
+  document.querySelectorAll(`#legend-${scope} .pie-leg-item`).forEach((e,i) => e.classList.toggle("active", i===index));
+  const chart = pieCharts[scope];
+  chart.data.datasets[0].borderWidth = chart.data.datasets[0].data.map((_,i) => i===index ? 4 : 2.5);
+  chart.update();
+  document.getElementById("drill-title-" + scope).textContent = row.cat + " (" + row.partners.length + " partner" + (row.partners.length!==1?"s":"") + ")";
+  // build drill list with logos
+  const logoLookup = {};
+  PROVINCE_GROUPS.forEach(g => g.partners.forEach(p => { logoLookup[p.name] = getLogo(p.name); }));
+  document.getElementById("drill-list-" + scope).innerHTML = row.partners.map((p,i) => {
+    const logo = logoLookup[p] || "";
+    const imgEl = logo
+      ? `<img class="drill-logo" src="${logo}" alt="${p}" onerror="this.style.display='none'">`
+      : `<div class="drill-logo-placeholder"></div>`;
+    return `<div class="drill-item"><span class="drill-num">${i+1}</span>${imgEl}<span>${p}</span></div>`;
+  }).join("");
+  document.getElementById("drill-" + scope).classList.add("open");
+}
+
+function closeDrill(scope) {
+  document.getElementById("drill-" + scope).classList.remove("open");
+  document.querySelectorAll(`#legend-${scope} .pie-leg-item`).forEach(e => e.classList.remove("active"));
+  const chart = pieCharts[scope];
+  chart.data.datasets[0].borderWidth = 2.5;
+  chart.update();
+}
+
+/* ── LOGO WALL ── */
+function buildLogoWall() {
+  const grid = document.getElementById("logo-grid");
+  LOGO_WALL.forEach(item => {
+    const tile = document.createElement("div");
+    tile.className = "logo-tile";
+    tile.dataset.lwScope = item.scope;
+    tile.innerHTML = `
+      <img src="${item.img}" alt="${item.name}" onerror="this.parentElement.style.display='none'">
+      <div class="logo-tile-name">${item.name}</div>
+      <span class="scope-dot"></span>`;
+    grid.appendChild(tile);
+  });
+
+  document.querySelectorAll(".lw-tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll(".lw-tab").forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      const scope = tab.dataset.lw;
+      document.querySelectorAll(".logo-tile").forEach(tile => {
+        tile.classList.toggle("lw-hidden", scope !== "all" && tile.dataset.lwScope !== scope);
+      });
+    });
+  });
+}
+
+loadWorld();
+buildPieCharts();
+buildLogoWall();
+</script>
+</body>
+</html>
